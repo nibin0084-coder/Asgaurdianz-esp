@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ASGAURDIANZ  | Official Esports</title>
+
+<title>ASGAURDIANZ | Official Esports</title>
 
 <style>
 * {
@@ -130,6 +131,57 @@ button {
     width: 100%;
     border-radius: 5px;
     font-weight: bold;
+    cursor: pointer;
+}
+
+.video-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(260px,1fr));
+    gap: 20px;
+    max-width: 1100px;
+    margin: auto;
+}
+
+.video-card {
+    background: #171717;
+    padding: 12px;
+    border: 1px solid #333;
+    border-radius: 10px;
+}
+
+.video-card video {
+    width: 100%;
+    border-radius: 8px;
+}
+
+.video-card h3 {
+    margin: 12px;
+}
+
+.video-card button {
+    margin-top: 10px;
+}
+
+#adminPanel {
+    background: #151515;
+    max-width: 500px;
+    margin: 30px auto;
+    padding: 25px;
+    border: 1px solid #444;
+    border-radius: 10px;
+}
+
+#adminPanel input {
+    margin-bottom: 12px;
+}
+
+#adminStatus {
+    color: #ff2929;
+    margin: 12px;
+}
+
+.hidden {
+    display: none;
 }
 
 footer {
@@ -138,6 +190,7 @@ footer {
     text-align: center;
     color: #888;
 }
+
 </style>
 </head>
 
@@ -145,10 +198,12 @@ footer {
 
 <header>
 <div class="logo">ASGAURDIANZ</div>
+
 <nav>
 <a href="#home">Home</a>
 <a href="#about">About</a>
 <a href="#tournaments">Tournaments</a>
+<a href="#videos">Videos</a>
 <a href="#join">Join</a>
 </nav>
 </header>
@@ -162,42 +217,121 @@ footer {
 
 <section id="about">
 <h2>ABOUT US</h2>
-<p>ASGAURDIANZ is an Esports team focused on gaming,
-teamwork, tournaments and competitive gaming.</p>
+<p>
+ASGAURDIANZ is an Esports team focused on gaming,
+teamwork, tournaments and competitive gaming.
+</p>
 </section>
 
 <section id="tournaments">
 <h2>TOURNAMENTS</h2>
+
 <div class="cards">
+
 <div class="card">
 <h3>UPCOMING EVENTS</h3>
 <p>Stay tuned for upcoming tournaments.</p>
 </div>
+
 <div class="card">
 <h3>REGISTRATION</h3>
 <p>Join our gaming events and compete.</p>
 </div>
+
 <div class="card">
 <h3>RESULTS</h3>
 <p>Check our tournament achievements.</p>
 </div>
+
 </div>
 </section>
 
+<!-- VIDEO GALLERY -->
+
+<section id="videos">
+
+<h2>🎬 GAMING VIDEOS</h2>
+
+<div class="video-grid" id="videoGallery">
+<p>Loading videos...</p>
+</div>
+
+</section>
+
+<!-- ADMIN PANEL -->
+
 <section>
-<h2>GAMING VIDEOS</h2>
-<p>Gameplay videos and tournament highlights coming soon.</p>
+
+<h2>🔐 ADMIN VIDEO PANEL</h2>
+
+<div id="adminPanel">
+
+<div id="loginBox">
+
+<h3>ADMIN LOGIN</h3>
+
+<input
+type="email"
+id="adminEmail"
+placeholder="Admin Email"
+>
+
+<input
+type="password"
+id="adminPassword"
+placeholder="Admin Password"
+>
+
+<button id="loginBtn">LOGIN</button>
+
+</div>
+
+<div id="uploadBox" class="hidden">
+
+<h3>UPLOAD VIDEO</h3>
+
+<input
+type="text"
+id="videoTitle"
+placeholder="Video Title"
+>
+
+<input
+type="file"
+id="videoFile"
+accept="video/mp4,video/webm,video/ogg"
+>
+
+<button id="uploadBtn">UPLOAD VIDEO</button>
+
+<button id="logoutBtn" style="margin-top:12px">
+LOGOUT
+</button>
+
+</div>
+
+<p id="adminStatus"></p>
+
+</div>
+
 </section>
 
 <section class="join" id="join">
+
 <h2>JOIN ASGAURDIANZ</h2>
+
 <p>Interested in joining our Esports team?</p>
+
 <br>
 
-<form onsubmit="event.preventDefault(); alert('Registration form demo. Online submission will be enabled soon!');">
+<form onsubmit="event.preventDefault(); alert('Registration form demo.');">
+
 <input type="text" placeholder="Player Name" required>
+
 <input type="text" placeholder="Game ID" required>
+
 <input type="text" placeholder="Game Name" required>
+
 <select required>
 <option value="">Select Your Role</option>
 <option>Assaulter</option>
@@ -205,40 +339,315 @@ teamwork, tournaments and competitive gaming.</p>
 <option>Support</option>
 <option>IGL</option>
 </select>
+
 <textarea placeholder="Why do you want to join?"></textarea>
+
 <button type="submit">SUBMIT INTEREST</button>
+
 </form>
+
 </section>
 
 <footer>
+
 <p>© 2026 ASGAURDIANZ ESPORTS</p>
 <p>ALL RIGHTS RESERVED</p>
+
 </footer>
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
-  apiKey: "AIzaSyCXt-DATGXPTWux-ayrhHnK1sxxKbbSXEM",
-  authDomain: "asgaurdianz-esp.firebaseapp.com",
-  projectId: "asgaurdianz-esp",
-  storageBucket: "asgaurdianz-esp.firebasestorage.app",
-  messagingSenderId: "820913778290",
-  appId: "1:820913778290:web:dd5d43ce79d23e304e9ceb",
-  measurementId: "G-DXX0EM5B15"
-};<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+<!-- FIREBASE -->
+
+<script type="module">
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {
+getStorage,
+ref,
+uploadBytesResumable,
+getDownloadURL,
+listAll,
+deleteObject
+}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+
+import {
+getAuth,
+signInWithEmailAndPassword,
+onAuthStateChanged,
+signOut
+}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
 
 const firebaseConfig = {
-  apiKey: "AIzaSyCXt-DATGXPTWux-ayrhHnK1sxxKbbSXEM",
-  authDomain: "asgaurdianz-esp.firebaseapp.com",
-  projectId: "asgaurdianz-esp",
-  storageBucket: "asgaurdianz-esp.firebasestorage.app",
-  messagingSenderId: "820913778290",
-  appId: "1:820913778290:web:dd5d43ce79d23e304e9ceb",
-  measurementId: "G-DXX0EM5B15"
+
+apiKey: "AIzaSyCXt-DATGXPTWux-ayrhHnK1sxxKbbSXEM",
+
+authDomain: "asgaurdianz-esp.firebaseapp.com",
+
+projectId: "asgaurdianz-esp",
+
+storageBucket: "asgaurdianz-esp.firebasestorage.app",
+
+messagingSenderId: "820913778290",
+
+appId: "1:820913778290:web:dd5d43ce79d23e304e9ceb",
+
+measurementId: "G-DXX0EM5B15"
+
 };
+
 
 const app = initializeApp(firebaseConfig);
 
-console.log("Firebase Connected Successfully!");
+const storage = getStorage(app);
+
+const auth = getAuth(app);
+
+
+const status = document.getElementById("adminStatus");
+
+const loginBox = document.getElementById("loginBox");
+
+const uploadBox = document.getElementById("uploadBox");
+
+
+// ADMIN LOGIN
+
+document.getElementById("loginBtn").onclick = async () => {
+
+const email = document.getElementById("adminEmail").value;
+
+const password = document.getElementById("adminPassword").value;
+
+try {
+
+await signInWithEmailAndPassword(auth,email,password);
+
+status.textContent = "Admin Login Successful!";
+
+} catch(error) {
+
+status.textContent = error.message;
+
+}
+
+};
+
+
+// AUTH CHECK
+
+onAuthStateChanged(auth, user => {
+
+if(user) {
+
+loginBox.classList.add("hidden");
+
+uploadBox.classList.remove("hidden");
+
+} else {
+
+loginBox.classList.remove("hidden");
+
+uploadBox.classList.add("hidden");
+
+}
+
+});
+
+
+// VIDEO UPLOAD
+
+document.getElementById("uploadBtn").onclick = async () => {
+
+if(!auth.currentUser) {
+
+status.textContent = "Please login first!";
+
+return;
+
+}
+
+const file = document.getElementById("videoFile").files[0];
+
+const title = document.getElementById("videoTitle").value.trim();
+
+if(!file || !title) {
+
+status.textContent = "Enter title and select video!";
+
+return;
+
+}
+
+if(!file.type.startsWith("video/")) {
+
+status.textContent = "Please select a video file!";
+
+return;
+
+}
+
+const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+
+const fileRef = ref(
+storage,
+"videos/" + Date.now() + "_" + safeName
+);
+
+const uploadTask = uploadBytesResumable(fileRef,file);
+
+uploadTask.on(
+
+"state_changed",
+
+snapshot => {
+
+const progress =
+(snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+
+status.textContent =
+"Uploading: " + Math.round(progress) + "%";
+
+},
+
+error => {
+
+status.textContent = error.message;
+
+},
+
+async () => {
+
+status.textContent = "Video Uploaded Successfully!";
+
+document.getElementById("videoTitle").value = "";
+
+document.getElementById("videoFile").value = "";
+
+loadVideos();
+
+}
+
+);
+
+};
+
+
+// LOAD VIDEOS
+
+async function loadVideos() {
+
+const gallery = document.getElementById("videoGallery");
+
+gallery.innerHTML = "<p>Loading videos...</p>";
+
+try {
+
+const folderRef = ref(storage,"videos");
+
+const result = await listAll(folderRef);
+
+gallery.innerHTML = "";
+
+if(result.items.length === 0) {
+
+gallery.innerHTML = "<p>No videos uploaded yet.</p>";
+
+return;
+
+}
+
+for(const item of result.items) {
+
+const url = await getDownloadURL(item);
+
+const card = document.createElement("div");
+
+card.className = "video-card";
+
+const video = document.createElement("video");
+
+video.src = url;
+
+video.controls = true;
+
+video.playsInline = true;
+
+const title = document.createElement("h3");
+
+title.textContent = item.name;
+
+card.appendChild(video);
+
+card.appendChild(title);
+
+
+if(auth.currentUser) {
+
+const deleteBtn = document.createElement("button");
+
+deleteBtn.textContent = "DELETE VIDEO";
+
+deleteBtn.onclick = async () => {
+
+if(confirm("Delete this video?")) {
+
+await deleteObject(item);
+
+loadVideos();
+
+}
+
+};
+
+card.appendChild(deleteBtn);
+
+}
+
+gallery.appendChild(card);
+
+}
+
+} catch(error) {
+
+gallery.innerHTML =
+"<p>Unable to load videos. Check Firebase Storage settings.</p>";
+
+console.error(error);
+
+}
+
+}
+
+
+// LOGOUT
+
+document.getElementById("logoutBtn").onclick = async () => {
+
+await signOut(auth);
+
+status.textContent = "Logged Out";
+
+};
+
+
+// REFRESH GALLERY ON LOGIN STATE CHANGE
+
+onAuthStateChanged(auth, () => {
+
+loadVideos();
+
+});
+
+
+// INITIAL LOAD
+
+loadVideos();
+
 </script>
+
 </body>
 </html>
