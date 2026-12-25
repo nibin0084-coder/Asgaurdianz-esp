@@ -661,6 +661,87 @@ loadVideos();
 loadVideos();
 
 </script>
+<section id="scarfall-booking">
+  <h2>🔥 SCARFALL TOURNAMENT</h2>
+  <p>Book Your Squad Slot Now!</p>
 
+  <div class="booking-box">
+    <input id="team" placeholder="Team Name">
+    <input id="captain" placeholder="Captain Name">
+    <input id="uid1" placeholder="Player 1 UID">
+    <input id="uid2" placeholder="Player 2 UID">
+    <input id="uid3" placeholder="Player 3 UID">
+    <input id="uid4" placeholder="Player 4 UID">
+    <input id="phone" placeholder="WhatsApp Number">
+
+    <button onclick="bookSlot()">BOOK SLOT</button>
+
+    <p id="message"></p>
+  </div>
+</section>
+
+<style>
+#scarfall-booking {
+  background:#111;
+  color:white;
+  padding:30px 15px;
+  text-align:center;
+}
+.booking-box {
+  max-width:400px;
+  margin:auto;
+  padding:20px;
+  background:#222;
+  border:1px solid red;
+  border-radius:12px;
+}
+.booking-box input {
+  width:90%;
+  padding:12px;
+  margin:7px;
+  border-radius:6px;
+  border:0;
+}
+.booking-box button {
+  background:red;
+  color:white;
+  padding:14px 25px;
+  border:0;
+  border-radius:7px;
+  font-weight:bold;
+}
+</style>
+
+<script>
+function bookSlot() {
+  const fields = [
+    "team","captain","uid1","uid2",
+    "uid3","uid4","phone"
+  ];
+
+  for (let id of fields) {
+    if (!document.getElementById(id).value.trim()) {
+      alert("Please fill all details!");
+      return;
+    }
+  }
+
+  const data = fields.map(id =>
+    document.getElementById(id).value.trim()
+  );
+
+  const message =
+    "SCARFALL TOURNAMENT BOOKING%0A" +
+    "Team: " + encodeURIComponent(data[0]) + "%0A" +
+    "Captain: " + encodeURIComponent(data[1]) + "%0A" +
+    "UIDs: " + data.slice(2,6).join(", ") + "%0A" +
+    "WhatsApp: " + encodeURIComponent(data[6]);
+
+  window.open(
+    "https://wa.me/?text=" + message,
+    "_blank"
+  );
+}
+</script>
 </body>
 </html>
