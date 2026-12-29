@@ -902,5 +902,286 @@ auth.onAuthStateChanged(() => {
 
 <div id="videoGallery"></div>
 </script>
+    .booking-card {
+  background: #151515;
+  color: white;
+  padding: 18px;
+  margin: 15px 0;
+  border-radius: 12px;
+  border: 1px solid #00ff99;
+}
+
+.booking-card h3 {
+  color: #00ff99;
+}
+
+#myBookings {
+  padding: 20px;
+}
+    <section class="slot-section">
+    <h2>TOURNAMENT SLOT BOOKING</h2>
+
+    <div id="slotStatus">Loading Slots...</div>
+
+    <button id="bookBtn" onclick="bookSlot()">
+        BOOK SLOT
+    </button>
+
+    <h3>MY BOOKINGS</h3>
+    <div id="myBookings"></div>
+</section>
+
+<!-- ADMIN PANEL -->
+<div id="adminPanel" style="display:none;">
+    <h2>ADMIN BOOKING PANEL</h2>
+    <div id="adminBookings"></div>
+</div>
+    import {
+    getFirestore,
+    collection,
+    addDoc,
+    getDocs,
+    query,
+    where,
+    doc,
+    updateDoc,
+    serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+import {
+    getAuth,
+    onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+// Existing Firebase app
+const db = getFirestore(app);
+const auth = getAuth(app);
+
+const MAX_SLOTS = 5;
+
+let currentUser = null;
+let isAdmin = false;
+
+// Check login and admin
+onAuthStateChanged(auth, async (user) => {
+
+    currentUser = user;
+
+    if (!user) {
+        document.getElementById("slotStatus").innerText =
+            "Please Login First";
+        return;
+    }
+
+    const token = await user.getIdTokenResult();
+    isAdmin = token.claims.admin === true;
+
+    document.getElementById("adminPanel").style.display =
+        isAdmin ? "block" : "none";
+
+    loadSlots();
+    loadMyBookings();
+
+    if (isAdmin) {
+        loadAdminBookings();
+    }
+});
+
+
+// GET CONFIRMED SLOTS
+async function getConfirmedSlots() {
+
+    const q = query(
+        collection(db, "bookings"),
+        where("status", "==", "CONFIRMED")
+    );
+
+    const snap = await getDocs(q);
+
+    return snap.size;
+}
+
+
+// SHOW AVAILABLE SLOTS
+async function loadSlots() {
+
+    const booked = await getConfirmedSlots();
+
+    const available = MAX_SLOTS - booked;
+
+    document.getElementById("slotStatus").innerHTML = `
+        <h3>AVAILABLE SLOTS: ${available} / ${MAX_SLOTS}</h3>
+        <p>CONFIRMED SLOTS: ${booked}</p>
+    `;
+
+    document.getElementById("bookBtn").disabled =
+        available <= 0;
+}
+
+
+// USER BOOK SLOT
+window.bookSlot = async function () {
+
+    if (!currentUser) {
+        alert("Please Login First");
+        return;
+    }
+
+    const btn = document.getElementById("bookBtn");
+    btn.disabled = true;
+
+    try {
+
+        const confirmed = await getConfirmedSlots();
+
+        if (confirmed >= MAX_SLOTS) {
+            alert("SLOT FULL!");
+            return;
+        }
+
+        const q = query(
+            collection(db, "bookings"),
+            where("userId", "==", currentUser.uid),
+            where("status", "==", "PENDING")
+        );
+
+        const existing = await getDocs(q);
+
+        if (!existing.empty) {
+            alert("Your booking is already pending!");
+            return;
+        }
+
+        await addDoc(collection(db, "bookings"), {
+
+            userId: currentUser.uid,
+            email: currentUser.email,
+
+            status: "PENDING",
+
+            createdAt: serverTimestamp()
+
+        });
+
+        alert("Booking Request Sent!");
+
+        loadMyBookings();
+
+    } catch (error) {
+
+        console.error(error);
+        alert("Booking Failed: " + error.message);
+
+    } finally {
+
+        btn.disabled = false;
+        loadSlots();
+
+    }
+};
+
+
+// USER MY BOOKINGS
+async function loadMyBookings() {
+
+    const q = query(
+        collection(db, "bookings"),
+        where("userId", "==", currentUser.uid)
+    );
+
+    const snap = await getDocs(q);
+
+    const box = document.getElementById("myBookings");
+
+    box.innerHTML = "";
+
+    snap.forEach(item => {
+
+        const data = item.data();
+
+        const card = document.createElement("div");
+        card.innerText = "Status: " + data.status;
+
+        box.appendChild(card);
+
+    });
+}
+
+
+// ADMIN BOOKINGS
+async function loadAdminBookings() {
+
+    if (!isAdmin) return;
+
+    const snap = await getDocs(
+        collection(db, "bookings")
+    );
+
+    const box = document.getElementById("adminBookings");
+
+    box.innerHTML = "";
+
+    snap.forEach(item => {
+
+        const data = item.data();
+
+        const card = document.createElement("div");
+
+        const email = document.createElement("p");
+        email.textContent = data.email || "Unknown User";
+
+        const status = document.createElement("p");
+        status.textContent = "Status: " + data.status;
+
+        card.append(email, status);
+
+        if (data.status === "PENDING") {
+
+            const confirmBtn = document.createElement("button");
+
+            confirmBtn.textContent = "CONFIRM";
+
+            confirmBtn.onclick = () =>
+                confirmBooking(item.id);
+
+            card.appendChild(confirmBtn);
+
+        }
+
+        box.appendChild(card);
+
+    });
+}
+
+
+// ADMIN CONFIRM
+window.confirmBooking = async function (id) {
+
+    if (!isAdmin) {
+        alert("Admin Only!");
+        return;
+    }
+
+    const booked = await getConfirmedSlots();
+
+    if (booked >= MAX_SLOTS) {
+        alert("ALL 5 SLOTS ARE FULL!");
+        return;
+    }
+
+    await updateDoc(
+        doc(db, "bookings", id),
+        {
+            status: "CONFIRMED",
+            confirmedAt: serverTimestamp()
+        }
+    );
+
+    alert("BOOKING CONFIRMED!");
+
+    loadAdminBookings();
+    loadSlots();
+};
+            
 </body>
 </html>
